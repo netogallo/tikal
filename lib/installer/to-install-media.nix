@@ -43,7 +43,7 @@ let
         # platform module. However, it is tricky as it comes from
         # an external flake and inputs cannot access the
         # values of args.
-        tikal-platforms.rockchip.rk3588s-OrangePi5B.sd-image-module
+        tikal-platforms.rockchip.${platform-name}.sd-image-module
       ];
       config._module.args = args;
     }
