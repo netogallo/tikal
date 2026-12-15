@@ -2,6 +2,7 @@
   tikal-platforms,
   lib,
   config,
+  nixos-rockchip,
   ...
 }:
 let
@@ -24,6 +25,27 @@ in
         inherit (rk3566-PineTab2) firmware;
         deviceTree = rk3566-PineTab2.device-tree;
       };
+
+      # The bes2600 kernel module provides wireless connectivity for the PineTab2.
+      # The corresponding firmware is already shipped via "hardware.firmware"
+      # (see lib/modules/nixos/tikal-platforms/rockchip.nix), so only the
+      # out-of-tree kernel module needs to be added here. The module is built
+      # against the configured PineTab2 kernel using the package definition
+      # provided by the nixos-rockchip flake input.
+      #
+      # Note: the full "nixos-rockchip.nixosModules.bes2600" module cannot simply
+      # be imported here, because "imports" is a top-level module key (it cannot
+      # be guarded by "mkIf enable") and this platform module is unconditionally
+      # imported into every tikal system via platforms.nix. Importing it
+      # unconditionally would force the bes2600 module to be built against the
+      # kernel of every system (including non-PineTab2 ones), breaking those
+      # builds. Inlining the kernel-module config keeps it conditional.
+      boot.extraModulePackages = [
+        (config.boot.kernelPackages.callPackage
+          "${nixos-rockchip}/pkgs/bes2600-kernel-module.nix"
+          { })
+      ];
+      boot.kernelModules = [ "bes2600" ];
 
       # Non-Free Needed for firmware
       nixpkgs.config.allowUnfree = true;
